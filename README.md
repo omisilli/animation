@@ -172,5 +172,7 @@ useEffect(() => initAnimation(), []);
 
 Do not render `data-pg-animation-played` yourself; animation owns it.
 
-See [`examples/react/Example.tsx`](examples/react/Example.tsx). A plain HTML
-version is in [`examples/static/index.html`](examples/static/index.html).
+See [`examples/react/Example.tsx`](examples/react/Example.tsx): the same page
+as the static example, section by section, each a component of its own —
+the cards added later are React state, the panel's open class too. The
+plain HTML version is [`examples/static/index.html`](examples/static/index.html).
