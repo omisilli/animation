@@ -1,0 +1,883 @@
+<!doctype html>
+<!-- animation, in practice: the same page as examples/static, the way we would
+     build it on a site — with our other packages doing their part:
+
+     image              the box each picture sits in, grey until it is there
+     skeleton           what stands in for content still on its way
+     loading-progress   the line along the top until all of it is there
+     target-functions   opens and closes the panel
+     scrollbar, Lenis   Plus Scroll: the page's scroll and its bar — what we
+                          recommend; the page works the same without them
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp +
+     .pg-bodyDown. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>animation — in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/animation@1.1.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/image@2.1.1/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+            <div class="pg-bodyUp">
+                <header class="bar">animation</header>
+
+                <main>
+                    <section class="hero">
+                        <h1 data-pg-animation="fadeDown">Play a keyframe when it comes into view.</h1>
+                        <p class="lead" data-pg-animation="fade" data-pg-animation-delay="250">
+                            Every effect on this page is one attribute: <code>data-pg-animation</code>.
+                            Scroll down.
+                        </p>
+                        <p class="note" data-pg-animation="fade" data-pg-animation-delay="400">
+                            The same page as the example, with our other packages at work: image, skeleton,
+                            loading-progress, target-functions and scrollbar.
+                        </p>
+                        <div class="switches">
+                            <div class="scheme" role="group" aria-label="Colour scheme">
+                                <button type="button" data-scheme-choice="system">System</button>
+                                <button type="button" data-scheme-choice="light">Light</button>
+                                <button type="button" data-scheme-choice="dark">Dark</button>
+                            </div>
+                            <div class="scheme" role="group" aria-label="Smooth scroll">
+                                <button type="button" data-lenis-choice="on" aria-pressed="true">Lenis</button>
+                                <button type="button" data-lenis-choice="off" aria-pressed="false">Without</button>
+                            </div>
+                            <div class="scheme" role="group" aria-label="Scrollbar">
+                                <button type="button" data-bar-choice="on" aria-pressed="true">Our scrollbar</button>
+                                <button type="button" data-bar-choice="off" aria-pressed="false">Browser's</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <h2>Built-in keyframes</h2>
+                    <p class="note">
+                        Named by the direction of travel. The cards come from the server: grey first, which
+                        goes as its card sets out; under <code>fade</code>, which does not move, it stays until the
+                        card is there.
+                    </p>
+                    <div class="grid" data-later="built-in-later" aria-busy="true" aria-label="Loading the cards">
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Variables</h2>
+                    <p class="note">
+                        Change the defaults with CSS variables — on <code>:root</code> for the whole page,
+                        or on one element as here.
+                    </p>
+                    <div class="grid" data-later="variables-later" aria-busy="true" aria-label="Loading the cards">
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Stagger</h2>
+                    <p class="note">
+                        The same keyframe with a growing <code>data-pg-animation-delay</code>. This list comes from the
+                        server: grey lines first, and in their place <code>fade</code> — what was already on the page
+                        does not move.
+                    </p>
+                    <ul class="list" id="steps" aria-busy="true" aria-label="Loading the list">
+                        <li><span class="wait" data-pg-skeleton="text"></span></li>
+                        <li><span class="wait" data-pg-skeleton="text"></span></li>
+                        <li><span class="wait" data-pg-skeleton="text"></span></li>
+                        <li><span class="wait" data-pg-skeleton="text"></span></li>
+                        <li><span class="wait" data-pg-skeleton="text"></span></li>
+                    </ul>
+
+                    <h2>Your own keyframe</h2>
+                    <p class="note">
+                        This page defines <code>@keyframes pg-pop</code> and writes
+                        <code>data-pg-animation="pop"</code>.
+                    </p>
+                    <div class="grid" data-later="own-later" aria-busy="true" aria-label="Loading the cards">
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Replay</h2>
+                    <p class="note">
+                        With <code>data-pg-animation-repeat</code> it plays every time it comes back. Scroll
+                        it out of view and back again.
+                    </p>
+                    <div class="grid" data-later="replay-later" aria-busy="true" aria-label="Loading the cards">
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot">
+                            <div class="card" aria-hidden="true">
+                                <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                                <div class="text">
+                                    <strong class="wait" data-pg-skeleton="text"></strong>
+                                    <span class="wait" data-pg-skeleton="text"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>Added later</h2>
+                    <p class="note">
+                        Elements added after the page loaded — a new route, a loaded list — are picked up on
+                        their own. A card of grey takes the place at once, the line runs at the top, and the words
+                        fade in where the grey was.
+                    </p>
+                    <button type="button" id="add">Add a card</button>
+                    <div class="grid added" id="added"></div>
+
+                    <h2>A panel that fades in place</h2>
+                    <p class="note">
+                        It never leaves the viewport, so it is tied to the panel's own state instead —
+                        <code>data-pg-target-active</code>, which target-functions writes.
+                    </p>
+                    <button type="button" data-pg-target-functions="toggle-panel" aria-controls="panel">Toggle panel</button>
+                    <div class="panel" id="panel" data-pg-target="panel" data-pg-target-active="false">
+                        <div data-pg-animation="slideIn" data-pg-animation-delay="0">First</div>
+                        <div data-pg-animation="slideIn" data-pg-animation-delay="80">Second</div>
+                        <div data-pg-animation="slideIn" data-pg-animation-delay="160">Third</div>
+                    </div>
+
+                    <h2>Also</h2>
+                    <ul class="tips">
+                        <li>
+                            With <em>reduce motion</em> turned on in your system settings, nothing here is
+                            hidden and nothing moves.
+                        </li>
+                        <li>Without JavaScript, animation hides nothing.</li>
+                        <li>
+                            Smooth-scrolling libraries that move the real page (Lenis) work as they are.
+                        </li>
+                    </ul>
+                </main>
+            </div>
+
+            <div class="pg-bodyDown">
+                <footer class="foot">@plusguard/animation</footer>
+            </div>
+        </div>
+
+        <!-- What the server would answer with. -->
+        <!-- Each picture: AVIF where the browser takes it, JPEG where not; and of
+             either, the browser takes the file as wide as the card is drawn on
+             this screen. sizes says how wide that is — with "auto", Chrome measures
+             the card itself and the rest is for the browsers that do not. A picture
+             of another shape on a phone would have a <source media> of its own;
+             these are 3 / 2 on every screen. -->
+        <template id="built-in-later">
+            <div class="card" data-pg-animation="fadeUp">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-04-320.avif 320w, ../images/photo-04-480.avif 480w, ../images/photo-04-720.avif 720w, ../images/photo-04-960.avif 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-04-480.jpg"
+                            srcset="../images/photo-04-320.jpg 320w, ../images/photo-04-480.jpg 480w, ../images/photo-04-720.jpg 720w, ../images/photo-04-960.jpg 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="960"
+                            height="640"
+                            alt="A skyscraper above the city"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>fadeUp</strong>
+                    <span>rises from below</span>
+                </div>
+            </div>
+            <div class="card" data-pg-animation="fadeDown">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-12-320.avif 320w, ../images/photo-12-480.avif 480w, ../images/photo-12-720.avif 720w, ../images/photo-12-960.avif 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-12-480.jpg"
+                            srcset="../images/photo-12-320.jpg 320w, ../images/photo-12-480.jpg 480w, ../images/photo-12-720.jpg 720w, ../images/photo-12-960.jpg 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="960"
+                            height="640"
+                            alt="A riverside at night, lit green"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>fadeDown</strong>
+                    <span>drops from above</span>
+                </div>
+            </div>
+            <div class="card" data-pg-animation="fadeLeft">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-06-320.avif 320w, ../images/photo-06-480.avif 480w, ../images/photo-06-720.avif 720w, ../images/photo-06-960.avif 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-06-480.jpg"
+                            srcset="../images/photo-06-320.jpg 320w, ../images/photo-06-480.jpg 480w, ../images/photo-06-720.jpg 720w, ../images/photo-06-960.jpg 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="960"
+                            height="640"
+                            alt="A wall of wooden lattice"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>fadeLeft</strong>
+                    <span>from the right edge</span>
+                </div>
+            </div>
+            <div class="card" data-pg-animation="fadeRight">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-08-320.avif 320w, ../images/photo-08-480.avif 480w, ../images/photo-08-720.avif 720w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-08-480.jpg"
+                            srcset="../images/photo-08-320.jpg 320w, ../images/photo-08-480.jpg 480w, ../images/photo-08-720.jpg 720w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="720"
+                            height="480"
+                            alt="Red columns along a curved front"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>fadeRight</strong>
+                    <span>from the left edge</span>
+                </div>
+            </div>
+            <div class="card" data-pg-animation="fade">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-05-320.avif 320w, ../images/photo-05-480.avif 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-05-480.jpg"
+                            srcset="../images/photo-05-320.jpg 320w, ../images/photo-05-480.jpg 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="480"
+                            height="320"
+                            alt="People under a glass roof"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>fade</strong>
+                    <span>in place</span>
+                </div>
+            </div>
+            <div class="card" data-pg-animation="slideIn">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-01-320.avif 320w, ../images/photo-01-480.avif 480w, ../images/photo-01-720.avif 720w, ../images/photo-01-960.avif 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-01-480.jpg"
+                            srcset="../images/photo-01-320.jpg 320w, ../images/photo-01-480.jpg 480w, ../images/photo-01-720.jpg 720w, ../images/photo-01-960.jpg 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="960"
+                            height="640"
+                            alt="Trees in front of a glass hall"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>slideIn</strong>
+                    <span>24px from the right — for items in a panel</span>
+                </div>
+            </div>
+            <div class="card" data-pg-animation="fadeUp" data-pg-animation-duration="2000">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-10-320.avif 320w, ../images/photo-10-480.avif 480w, ../images/photo-10-720.avif 720w, ../images/photo-10-960.avif 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-10-480.jpg"
+                            srcset="../images/photo-10-320.jpg 320w, ../images/photo-10-480.jpg 480w, ../images/photo-10-720.jpg 720w, ../images/photo-10-960.jpg 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="960"
+                            height="640"
+                            alt="A food hall, seen from above"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>fadeUp</strong>
+                    <span>data-pg-animation-duration="2000"</span>
+                </div>
+            </div>
+        </template>
+        <template id="variables-later">
+            <div class="card" data-pg-animation="fadeUp">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-09-320.avif 320w, ../images/photo-09-480.avif 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-09-480.jpg"
+                            srcset="../images/photo-09-320.jpg 320w, ../images/photo-09-480.jpg 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="480"
+                            height="320"
+                            alt="A concrete roof over a garden"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>default</strong>
+                    <span>700ms · cubic-bezier(0.16, 1, 0.3, 1)</span>
+                </div>
+            </div>
+            <div
+                class="card"
+                data-pg-animation="fadeUp"
+                style="--pg-animation-easing: linear; --pg-animation-duration: 1200ms"
+            >
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-03-320.avif 320w, ../images/photo-03-480.avif 480w, ../images/photo-03-720.avif 720w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-03-480.jpg"
+                            srcset="../images/photo-03-320.jpg 320w, ../images/photo-03-480.jpg 480w, ../images/photo-03-720.jpg 720w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="720"
+                            height="480"
+                            alt="A white atrium with stairs"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>linear</strong>
+                    <span>--pg-animation-easing · --pg-animation-duration</span>
+                </div>
+            </div>
+            <div class="card" data-pg-animation="fadeUp" style="--pg-animation-delay: 400ms">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-02-320.avif 320w, ../images/photo-02-480.avif 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-02-480.jpg"
+                            srcset="../images/photo-02-320.jpg 320w, ../images/photo-02-480.jpg 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="480"
+                            height="320"
+                            alt="A tree between two mesh towers"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>delayed</strong>
+                    <span>--pg-animation-delay: 400ms</span>
+                </div>
+            </div>
+        </template>
+        <template id="own-later">
+            <div class="card accent" data-pg-animation="pop">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-11-320.avif 320w, ../images/photo-11-480.avif 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-11-480.jpg"
+                            srcset="../images/photo-11-320.jpg 320w, ../images/photo-11-480.jpg 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="480"
+                            height="320"
+                            alt="A round skylight"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>pop</strong>
+                    <span>a keyframe of the page's own</span>
+                </div>
+            </div>
+            <div class="card accent" data-pg-animation="pop" data-pg-animation-delay="120">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-07-320.avif 320w, ../images/photo-07-480.avif 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-07-480.jpg"
+                            srcset="../images/photo-07-320.jpg 320w, ../images/photo-07-480.jpg 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="480"
+                            height="320"
+                            alt="Concrete walls under a glass roof"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>pop</strong>
+                    <span>delay 120</span>
+                </div>
+            </div>
+            <div class="card accent" data-pg-animation="pop" data-pg-animation-delay="240">
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-04-320.avif 320w, ../images/photo-04-480.avif 480w, ../images/photo-04-720.avif 720w, ../images/photo-04-960.avif 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-04-480.jpg"
+                            srcset="../images/photo-04-320.jpg 320w, ../images/photo-04-480.jpg 480w, ../images/photo-04-720.jpg 720w, ../images/photo-04-960.jpg 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="960"
+                            height="640"
+                            alt="A skyscraper above the city"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>pop</strong>
+                    <span>delay 240</span>
+                </div>
+            </div>
+        </template>
+        <template id="replay-later">
+            <div class="card" data-pg-animation="fadeUp" data-pg-animation-repeat>
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-05-320.avif 320w, ../images/photo-05-480.avif 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-05-480.jpg"
+                            srcset="../images/photo-05-320.jpg 320w, ../images/photo-05-480.jpg 480w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="480"
+                            height="320"
+                            alt="People under a glass roof"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>fadeUp</strong>
+                    <span>repeat</span>
+                </div>
+            </div>
+            <div
+                class="card"
+                data-pg-animation="pop"
+                data-pg-animation-repeat
+                data-pg-animation-delay="120"
+            >
+                <div class="pg-imageGroup" data-pg-image-frame>
+                    <picture>
+                        <source
+                            type="image/avif"
+                            srcset="../images/photo-06-320.avif 320w, ../images/photo-06-480.avif 480w, ../images/photo-06-720.avif 720w, ../images/photo-06-960.avif 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                        />
+                        <img
+                            data-pg-image
+                            loading="lazy"
+                            src="../images/photo-06-480.jpg"
+                            srcset="../images/photo-06-320.jpg 320w, ../images/photo-06-480.jpg 480w, ../images/photo-06-720.jpg 720w, ../images/photo-06-960.jpg 960w"
+                            sizes="auto, (min-width: 48rem) 16rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"
+                            width="960"
+                            height="640"
+                            alt="A wall of wooden lattice"
+                        />
+                    </picture>
+                </div>
+                <div class="text">
+                    <strong>pop</strong>
+                    <span>repeat</span>
+                </div>
+            </div>
+        </template>
+        <template id="steps-later">
+            <li><div data-pg-animation="fade" data-pg-animation-delay="0">delay 0</div></li>
+            <li><div data-pg-animation="fade" data-pg-animation-delay="100">delay 100</div></li>
+            <li><div data-pg-animation="fade" data-pg-animation-delay="200">delay 200</div></li>
+            <li><div data-pg-animation="fade" data-pg-animation-delay="300">delay 300</div></li>
+            <li><div data-pg-animation="fade" data-pg-animation-delay="400">delay 400</div></li>
+        </template>
+
+        <script type="module">
+            import { initAnimation } from "https://cdn.jsdelivr.net/npm/@plusguard/animation@1.1.2/dist/index.js";
+            import { initImage } from "https://cdn.jsdelivr.net/npm/@plusguard/image@2.1.1/dist/index.js";
+            import { initLoadingProgress, startLoading } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+
+            /* ---------- Content that comes later ---------- */
+
+            // On a site this is a fetch. Here a timer is the server: it takes as
+            // long as the box at the top left says.
+            const server = () => new Promise((done) => setTimeout(done, window.pgDemo.ms));
+
+            // The cards: with the page itself, whose line at the top waits for
+            // whatever is aria-busy. animation sees the new ones on its own, and
+            // plays them when they are on screen.
+            const still = matchMedia("(prefers-reduced-motion: reduce)");
+            const cards = (grid) => {
+                const later = document.getElementById(grid.dataset.later).content;
+                const come = [...document.importNode(later, true).children];
+                [...grid.children].forEach((slot, i) => {
+                    // A card that moves takes its grey away as it sets out — after its
+                    // delay, if it has one. One that fades in place keeps it under
+                    // itself until it is there: gone first, the place would blink.
+                    // Grey nobody has seen, or nothing will play over, goes at once.
+                    const grey = slot.firstElementChild;
+                    const { top, bottom } = slot.getBoundingClientRect();
+                    const when = come[i].dataset.pgAnimation === "fade" ? "animationend" : "animationstart";
+                    slot.append(come[i]);
+                    if (still.matches || bottom < 0 || top > innerHeight) grey.remove();
+                    else come[i].addEventListener(when, () => grey.remove(), { once: true });
+                });
+                grid.setAttribute("aria-busy", "false");
+                grid.removeAttribute("aria-label");
+            };
+            server().then(() => document.querySelectorAll("[data-later]").forEach(cards));
+
+            // The list, in the same way: only its words change.
+            const steps = document.getElementById("steps");
+            server().then(() => {
+                steps.innerHTML = document.getElementById("steps-later").innerHTML;
+                steps.setAttribute("aria-busy", "false");
+                steps.removeAttribute("aria-label");
+            });
+
+            // A card asked for: its grey at once, then the card in the same place.
+            // image's grey follows skeleton's until the picture is there; it fades
+            // in with the words.
+            let added = 0;
+            document.getElementById("add").addEventListener("click", async () => {
+                const n = ++added;
+                const card = document.createElement("div");
+                card.className = "card";
+                card.setAttribute("aria-busy", "true");
+                card.innerHTML = `
+                    <div class="pg-imageGroup" data-pg-skeleton style="border-radius: 0"></div>
+                    <div class="text">
+                        <strong class="wait" data-pg-skeleton="text"></strong>
+                        <span class="wait" data-pg-skeleton="text"></span>
+                    </div>`;
+                document.getElementById("added").append(card);
+
+                const done = startLoading();
+                await server();
+                // One of the page's own pictures, with all its sizes. Made here, right
+                // before it goes in: image hears a picture load only once it is on
+                // the page, and one from the cache loads at once.
+                const all = [...document.querySelectorAll("template[id$=-later]")].flatMap((t) => [
+                    ...t.content.querySelectorAll("picture"),
+                ]);
+                const picture = document.importNode(all[(n - 1) % all.length], true);
+                picture.querySelector("img").setAttribute("data-pg-image-fade", "");
+                card.innerHTML = `
+                    <div class="pg-imageGroup" data-pg-image-frame></div>
+                    <div class="text" data-pg-animation="fade">
+                        <strong>card ${n}</strong>
+                        <span>added after load</span>
+                    </div>`;
+                card.firstElementChild.append(picture);
+                card.setAttribute("aria-busy", "false");
+                done();
+            });
+
+            /* ---------- The packages ---------- */
+
+            initLoadingProgress();
+            initImage();
+            initAnimation();
+            initTargetFunctions();
+            initScrollbar();
+
+            /* ---------- Plus Scroll: Lenis and our own bar ---------- */
+
+            // Recommended, and on: start Lenis, and leave the bar in the page.
+            // autoToggle stops Lenis while something locks the page. Either works
+            // without the other. animation needs to know of neither.
+            const wanted = { lenis: true, bar: true };
+            let lenis = null;
+            const smooth = async (on) => {
+                if (!on) {
+                    lenis?.destroy();
+                    lenis = null;
+                    return;
+                }
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                if (lenis || !wanted.lenis) return;
+                lenis = new Lenis({ autoRaf: true, autoToggle: true });
+            };
+            // The bar taken hold of: a glide still running stops there.
+            const strip = document.querySelector("[data-pg-scrollbar]");
+            strip.addEventListener("pointerdown", () => lenis?.scrollTo(lenis.scroll, { immediate: true }));
+            smooth(true);
+
+            // The example's switches. With our strip out of the page, the
+            // browser's own bar shows.
+            const choices = (name, run) => {
+                const buttons = document.querySelectorAll(`[data-${name}-choice]`);
+                buttons.forEach((button) =>
+                    button.addEventListener("click", () => {
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                        wanted[name] = button.getAttribute(`data-${name}-choice`) === "on";
+                        run(wanted[name]);
+                    }),
+                );
+            };
+            choices("lenis", smooth);
+            choices("bar", (on) => (on ? document.body.prepend(strip) : strip.remove()));
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

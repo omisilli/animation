@@ -81,10 +81,10 @@
             main {
                 max-width: 52rem;
                 margin: 0 auto;
-                padding: 0 1.25rem 30vh;
+                padding: 0 1.25rem 30svh;
             }
             .hero {
-                min-height: 80vh;
+                min-height: 80svh;
                 display: grid;
                 align-content: center;
                 gap: 1rem;
@@ -114,18 +114,33 @@
                 gap: 1rem;
             }
             .card {
-                min-height: 9rem;
-                padding: 1.25rem;
                 display: flex;
                 flex-direction: column;
-                justify-content: flex-end;
-                gap: 0.25rem;
                 background: var(--surface);
                 border: 1px solid var(--line);
                 border-radius: 0.9rem;
+                overflow: hidden;
+            }
+            /* The picture's box: the shape is the box's, the picture fills it. */
+            .card .pg-imageGroup {
+                display: flex;
+                aspect-ratio: 3 / 2;
+                overflow: hidden;
+            }
+            .card img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            .card .text {
+                display: grid;
+                gap: 0.25rem;
+                padding: 1rem 1.25rem 1.25rem;
             }
             .card strong {
                 font-size: 1.4rem;
+                line-height: 1.4;
                 letter-spacing: -0.01em;
             }
             .card span {
@@ -253,25 +268,67 @@
             <p class="note">Named by the direction of travel.</p>
             <div class="grid">
                 <div class="card" data-pg-animation="fadeUp">
-                    <strong>fadeUp</strong><span>rises from below</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-04.jpg" width="800" height="600" loading="lazy" alt="A skyscraper above the city" />
+                    </div>
+                    <div class="text">
+                        <strong>fadeUp</strong>
+                        <span>rises from below</span>
+                    </div>
                 </div>
                 <div class="card" data-pg-animation="fadeDown">
-                    <strong>fadeDown</strong><span>drops from above</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-12.jpg" width="800" height="450" loading="lazy" alt="A riverside at night, lit green" />
+                    </div>
+                    <div class="text">
+                        <strong>fadeDown</strong>
+                        <span>drops from above</span>
+                    </div>
                 </div>
                 <div class="card" data-pg-animation="fadeLeft">
-                    <strong>fadeLeft</strong><span>from the right edge</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-06.jpg" width="800" height="450" loading="lazy" alt="A wall of wooden lattice" />
+                    </div>
+                    <div class="text">
+                        <strong>fadeLeft</strong>
+                        <span>from the right edge</span>
+                    </div>
                 </div>
                 <div class="card" data-pg-animation="fadeRight">
-                    <strong>fadeRight</strong><span>from the left edge</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-08.jpg" width="480" height="480" loading="lazy" alt="Red columns along a curved front" />
+                    </div>
+                    <div class="text">
+                        <strong>fadeRight</strong>
+                        <span>from the left edge</span>
+                    </div>
                 </div>
                 <div class="card" data-pg-animation="fade">
-                    <strong>fade</strong><span>in place</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-05.jpg" width="480" height="720" loading="lazy" alt="People under a glass roof" />
+                    </div>
+                    <div class="text">
+                        <strong>fade</strong>
+                        <span>in place</span>
+                    </div>
                 </div>
                 <div class="card" data-pg-animation="slideIn">
-                    <strong>slideIn</strong><span>24px from the right — for items in a panel</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-01.jpg" width="800" height="450" loading="lazy" alt="Trees in front of a glass hall" />
+                    </div>
+                    <div class="text">
+                        <strong>slideIn</strong>
+                        <span>24px from the right — for items in a panel</span>
+                    </div>
                 </div>
                 <div class="card" data-pg-animation="fadeUp" data-pg-animation-duration="2000">
-                    <strong>fadeUp</strong><span>data-pg-animation-duration="2000"</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-10.jpg" width="800" height="600" loading="lazy" alt="A food hall, seen from above" />
+                    </div>
+                    <div class="text">
+                        <strong>fadeUp</strong>
+                        <span>data-pg-animation-duration="2000"</span>
+                    </div>
                 </div>
             </div>
 
@@ -282,18 +339,35 @@
             </p>
             <div class="grid">
                 <div class="card" data-pg-animation="fadeUp">
-                    <strong>default</strong><span>700ms · cubic-bezier(0.16, 1, 0.3, 1)</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-09.jpg" width="480" height="600" loading="lazy" alt="A concrete roof over a garden" />
+                    </div>
+                    <div class="text">
+                        <strong>default</strong>
+                        <span>700ms · cubic-bezier(0.16, 1, 0.3, 1)</span>
+                    </div>
                 </div>
                 <div
                     class="card"
                     data-pg-animation="fadeUp"
                     style="--pg-animation-easing: linear; --pg-animation-duration: 1200ms"
                 >
-                    <strong>linear</strong
-                    ><span>--pg-animation-easing · --pg-animation-duration</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-03.jpg" width="480" height="480" loading="lazy" alt="A white atrium with stairs" />
+                    </div>
+                    <div class="text">
+                        <strong>linear</strong>
+                        <span>--pg-animation-easing · --pg-animation-duration</span>
+                    </div>
                 </div>
                 <div class="card" data-pg-animation="fadeUp" style="--pg-animation-delay: 400ms">
-                    <strong>delayed</strong><span>--pg-animation-delay: 400ms</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-02.jpg" width="480" height="640" loading="lazy" alt="A tree between two mesh towers" />
+                    </div>
+                    <div class="text">
+                        <strong>delayed</strong>
+                        <span>--pg-animation-delay: 400ms</span>
+                    </div>
                 </div>
             </div>
 
@@ -316,13 +390,31 @@
             </p>
             <div class="grid">
                 <div class="card accent" data-pg-animation="pop">
-                    <strong>pop</strong><span>a keyframe of the page's own</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-11.jpg" width="480" height="720" loading="lazy" alt="A round skylight" />
+                    </div>
+                    <div class="text">
+                        <strong>pop</strong>
+                        <span>a keyframe of the page's own</span>
+                    </div>
                 </div>
                 <div class="card accent" data-pg-animation="pop" data-pg-animation-delay="120">
-                    <strong>pop</strong><span>delay 120</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-07.jpg" width="480" height="640" loading="lazy" alt="Concrete walls under a glass roof" />
+                    </div>
+                    <div class="text">
+                        <strong>pop</strong>
+                        <span>delay 120</span>
+                    </div>
                 </div>
                 <div class="card accent" data-pg-animation="pop" data-pg-animation-delay="240">
-                    <strong>pop</strong><span>delay 240</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-04.jpg" width="800" height="600" loading="lazy" alt="A skyscraper above the city" />
+                    </div>
+                    <div class="text">
+                        <strong>pop</strong>
+                        <span>delay 240</span>
+                    </div>
                 </div>
             </div>
 
@@ -333,7 +425,13 @@
             </p>
             <div class="grid">
                 <div class="card" data-pg-animation="fadeUp" data-pg-animation-repeat>
-                    <strong>fadeUp</strong><span>repeat</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-05.jpg" width="480" height="720" loading="lazy" alt="People under a glass roof" />
+                    </div>
+                    <div class="text">
+                        <strong>fadeUp</strong>
+                        <span>repeat</span>
+                    </div>
                 </div>
                 <div
                     class="card"
@@ -341,7 +439,13 @@
                     data-pg-animation-repeat
                     data-pg-animation-delay="120"
                 >
-                    <strong>pop</strong><span>repeat</span>
+                    <div class="pg-imageGroup">
+                        <img src="../images/photo-06.jpg" width="800" height="450" loading="lazy" alt="A wall of wooden lattice" />
+                    </div>
+                    <div class="text">
+                        <strong>pop</strong>
+                        <span>repeat</span>
+                    </div>
                 </div>
             </div>
 
@@ -388,7 +492,10 @@
                 const card = document.createElement("div");
                 card.className = "card";
                 card.dataset.pgAnimation = "fadeUp";
-                card.innerHTML = `<strong>card ${++added}</strong><span>added after load</span>`;
+                const photo = String((added++ % 12) + 1).padStart(2, "0");
+                card.innerHTML = `
+                    <div class="pg-imageGroup"><img src="../images/photo-${photo}.jpg" alt="" /></div>
+                    <div class="text"><strong>card ${added}</strong><span>added after load</span></div>`;
                 document.getElementById("added").append(card);
             });
 

@@ -22,9 +22,35 @@ export function Animation() {
     return null;
 }
 
-/* A card of the grids: its name, a line under it, and the attributes that
-   make it move. */
+/* The example's photos, by number — from Unsplash. */
+const IMAGES = "https://cdn.jsdelivr.net/gh/omisilli/animation@main/examples/images";
+export const PHOTOS: Record<number, { width: number; height: number; alt: string }> = {
+    1: { width: 800, height: 450, alt: "Trees in front of a glass hall" },
+    2: { width: 480, height: 640, alt: "A tree between two mesh towers" },
+    3: { width: 480, height: 480, alt: "A white atrium with stairs" },
+    4: { width: 800, height: 600, alt: "A skyscraper above the city" },
+    5: { width: 480, height: 720, alt: "People under a glass roof" },
+    6: { width: 800, height: 450, alt: "A wall of wooden lattice" },
+    7: { width: 480, height: 640, alt: "Concrete walls under a glass roof" },
+    8: { width: 480, height: 480, alt: "Red columns along a curved front" },
+    9: { width: 480, height: 600, alt: "A concrete roof over a garden" },
+    10: { width: 800, height: 600, alt: "A food hall, seen from above" },
+    11: { width: 480, height: 720, alt: "A round skylight" },
+    12: { width: 800, height: 450, alt: "A riverside at night, lit green" },
+};
+
+export function Photo({ n }: { n: number }) {
+    return (
+        <div className="pg-imageGroup">
+            <img src={`${IMAGES}/photo-${String(n).padStart(2, "0")}.jpg`} loading="lazy" {...PHOTOS[n]} />
+        </div>
+    );
+}
+
+/* A card of the grids: its photo, its name, a line under it, and the
+   attributes that make it move. */
 export type CardProps = {
+    photo: number;
     name: string;
     text: string;
     animation: string;
@@ -35,7 +61,7 @@ export type CardProps = {
     style?: CSSProperties;
 };
 
-export function Card({ name, text, animation, delay, duration, repeat, accent, style }: CardProps) {
+export function Card({ photo, name, text, animation, delay, duration, repeat, accent, style }: CardProps) {
     return (
         <div
             className={accent ? "card accent" : "card"}
@@ -45,8 +71,11 @@ export function Card({ name, text, animation, delay, duration, repeat, accent, s
             data-pg-animation-repeat={repeat ? "" : undefined}
             style={style}
         >
-            <strong>{name}</strong>
-            <span>{text}</span>
+            <Photo n={photo} />
+            <div className="text">
+                <strong>{name}</strong>
+                <span>{text}</span>
+            </div>
         </div>
     );
 }
@@ -63,26 +92,28 @@ export function Cards({ cards }: { cards: CardProps[] }) {
 
 /* 1 · The built-in keyframes, named by the direction of travel. */
 export const BUILT_IN: CardProps[] = [
-    { name: "fadeUp", text: "rises from below", animation: "fadeUp" },
-    { name: "fadeDown", text: "drops from above", animation: "fadeDown" },
-    { name: "fadeLeft", text: "from the right edge", animation: "fadeLeft" },
-    { name: "fadeRight", text: "from the left edge", animation: "fadeRight" },
-    { name: "fade", text: "in place", animation: "fade" },
-    { name: "slideIn", text: "24px from the right — for items in a panel", animation: "slideIn" },
-    { name: "fadeUp", text: 'data-pg-animation-duration="2000"', animation: "fadeUp", duration: 2000 },
+    { photo: 4, name: "fadeUp", text: "rises from below", animation: "fadeUp" },
+    { photo: 12, name: "fadeDown", text: "drops from above", animation: "fadeDown" },
+    { photo: 6, name: "fadeLeft", text: "from the right edge", animation: "fadeLeft" },
+    { photo: 8, name: "fadeRight", text: "from the left edge", animation: "fadeRight" },
+    { photo: 5, name: "fade", text: "in place", animation: "fade" },
+    { photo: 1, name: "slideIn", text: "24px from the right — for items in a panel", animation: "slideIn" },
+    { photo: 10, name: "fadeUp", text: 'data-pg-animation-duration="2000"', animation: "fadeUp", duration: 2000 },
 ];
 
 /* 2 · The defaults are CSS variables — on :root for the whole page, or on
    one element as here. In JSX a custom property is a string key of style. */
 export const VARIABLES: CardProps[] = [
-    { name: "default", text: "700ms · cubic-bezier(0.16, 1, 0.3, 1)", animation: "fadeUp" },
+    { photo: 9, name: "default", text: "700ms · cubic-bezier(0.16, 1, 0.3, 1)", animation: "fadeUp" },
     {
+        photo: 3,
         name: "linear",
         text: "--pg-animation-easing · --pg-animation-duration",
         animation: "fadeUp",
         style: { "--pg-animation-easing": "linear", "--pg-animation-duration": "1200ms" } as CSSProperties,
     },
     {
+        photo: 2,
         name: "delayed",
         text: "--pg-animation-delay: 400ms",
         animation: "fadeUp",
@@ -113,15 +144,15 @@ export function Stagger({ steps = [0, 100, 200, 300, 400] }: { steps?: number[] 
  *   }
  */
 export const OWN: CardProps[] = [
-    { name: "pop", text: "a keyframe of the page's own", animation: "pop", accent: true },
-    { name: "pop", text: "delay 120", animation: "pop", delay: 120, accent: true },
-    { name: "pop", text: "delay 240", animation: "pop", delay: 240, accent: true },
+    { photo: 11, name: "pop", text: "a keyframe of the page's own", animation: "pop", accent: true },
+    { photo: 7, name: "pop", text: "delay 120", animation: "pop", delay: 120, accent: true },
+    { photo: 4, name: "pop", text: "delay 240", animation: "pop", delay: 240, accent: true },
 ];
 
 /* 5 · data-pg-animation-repeat: it plays every time it comes back. */
 export const REPLAY: CardProps[] = [
-    { name: "fadeUp", text: "repeat", animation: "fadeUp", repeat: true },
-    { name: "pop", text: "repeat", animation: "pop", repeat: true, delay: 120 },
+    { photo: 5, name: "fadeUp", text: "repeat", animation: "fadeUp", repeat: true },
+    { photo: 6, name: "pop", text: "repeat", animation: "pop", repeat: true, delay: 120 },
 ];
 
 /* 6 · Added later — like a list that arrives from a fetch. Nothing to call:
@@ -135,7 +166,7 @@ export function AddedLater() {
             </button>
             <div className="grid added">
                 {Array.from({ length: count }, (_, i) => (
-                    <Card key={i} name={`card ${i + 1}`} text="added after load" animation="fadeUp" />
+                    <Card key={i} photo={(i % 12) + 1} name={`card ${i + 1}`} text="added after load" animation="fadeUp" />
                 ))}
             </div>
         </>

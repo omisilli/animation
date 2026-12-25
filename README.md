@@ -146,6 +146,33 @@ from the start when the rule stops matching:
 }
 ```
 
+## After a skeleton
+
+Grey where a card will be, then the card with a keyframe of its own: put both
+in one place, the card on top, and take the grey away at the right moment.
+
+```html
+<div style="display: grid">
+    <div style="grid-area: 1 / 1" aria-hidden="true">…the grey…</div>
+    <div style="grid-area: 1 / 1" data-pg-animation="fadeUp">…the card…</div>
+</div>
+```
+
+| The card                                    | Its grey goes on | Why                                                       |
+| ------------------------------------------- | ---------------- | --------------------------------------------------------- |
+| moves — every keyframe but `fade`           | `animationstart` | A card on its way over or beside its grey reads as two    |
+| stays where it is — `fade`                  | `animationend`   | Gone first, the place would be empty for a moment: a blink |
+
+`animationstart` comes after the card's delay, so a late card's place is not
+left empty while it waits. Listen on the card itself: skeleton's shimmer is an
+animation too, and its events bubble. Grey further down the page, that nobody
+has seen, can go at once — and must with reduced motion, where nothing plays
+and neither event comes.
+
+On a site, `fade` is the calm choice for what comes from a server, and it can
+be the words alone: the card or the row stays, and what is in it fades. The
+others are at their best on what is already in the page and scrolls into view.
+
 ## Behaviour
 
 - **Visibility, not scroll events.** An `IntersectionObserver` reports when
@@ -176,3 +203,33 @@ See [`examples/react/Example.tsx`](examples/react/Example.tsx): the same page
 as the static example, section by section, each a component of its own —
 the cards added later are React state, the panel's open class too. The
 plain HTML version is [`examples/static/index.html`](examples/static/index.html).
+
+The photos in the examples are from [Unsplash](https://unsplash.com/license).
+
+## In practice, with our other packages
+
+The same page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | What it does there                                                       |
+| ------------------ | ------------------------------------------------------------------------ |
+| `image`            | The box each picture sits in, grey until the file is there               |
+| `skeleton`         | Grey cards and lines where content is still on its way                   |
+| `loading-progress` | The line along the top, until nothing on the page is `aria-busy`         |
+| `target-functions` | Opens and closes the panel; its items play from `data-pg-target-active`  |
+| `scrollbar`, Lenis | The page's scroll and its bar; animation needs to know of neither        |
+
+Each picture is a `<picture>`: a `<source type="image/avif">` and a JPEG under
+it, both with `srcset` and `sizes`, so every screen fetches the file as wide as
+its card and no more. The example on its own, above, keeps a plain `<img>`.
+
+Lenis with our own bar is what we recommend, and what the page opens with;
+two switches at its top show it without either. It stands on the skeleton
+every site of ours has — the page in `.pg-bodyUp`, the footer in
+`.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds. On a site, leave out its files —
+`demo.css`, `static/demo.js` and `react/DemoWait.tsx`.
